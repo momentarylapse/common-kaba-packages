@@ -5,7 +5,7 @@ package bson
 package circuit
 package cli
 package cloud
-package codeeditor
+package coding
 package crypto
 package fft
 package filetags

@@ -1,6 +1,6 @@
-version 0.5
+version 0.6
 requires hui@y
 requires obs
-requires codeeditor
+requires coding
 run xedit.kaba
 

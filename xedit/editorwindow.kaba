@@ -1,7 +1,8 @@
 use hui
 use os
 use obs
-use codeeditor.*
+use coding.*
+use coding.codeeditor.*
 
 
 func find[X](list: X&[], x: X*) -> i32
@@ -78,6 +79,7 @@ class DocumentSwitcher extends hui.Dialog
 
 
 class EditorWindow extends hui.Window as obs.Node
+	var coding_session: owned![CodingSession]
 	var document_editors: shared![CodeEditor][]
 	var active_editor = nil as CodeEditor*
 	var switcher: shared[DocumentSwitcher]
@@ -100,6 +102,8 @@ Window test 'test' padding=0
 			DrawingArea overlay-area '' ignorehover")
 
 		set_maximized(true)
+		
+		coding_session = new CodingSession()
 
 		var mod = hui.KEY_CONTROL
 		var key_next_doc = hui.KEY_CONTROL + hui.KEY_TAB
@@ -201,7 +205,7 @@ Window test 'test' padding=0
 
 
 	func mut create_document_editor() -> CodeEditor&
-		var e = new shared CodeEditor()
+		var e = new shared CodeEditor(weak(coding_session))
 		embed("tab", len(document_editors), 0, e)
 		document_editors.add(e)
 
