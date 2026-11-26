@@ -173,42 +173,40 @@ Panel canvas ''
 
 
 	func mut xmouse_move()
-		for w in get_window()
-			var m: MouseInfo
-			m.position = w.get_mouse_position()
-			m.delta = w.get_mouse_delta()
-			m.left_button = w.left_button()
-			m.middle_button = w.middle_button()
-			m.right_button = w.right_button()
-			if m.right_button
-				cam.rotate(Quaternion(vec3(m.delta.y, m.delta.x, 0) * 0.003))
-			if m.middle_button
-				cam.move(vec3(-m.delta.x, m.delta.y, 0.0) * 0.001)
+		let e = get_event()
+		var m: MouseInfo
+		m.position = e.mouse_position
+		m.delta = e.mouse_delta
+		m.left_button = e.left_button
+		m.middle_button = e.middle_button
+		m.right_button = e.right_button
+		if m.right_button
+			cam.rotate(Quaternion(vec3(m.delta.y, m.delta.x, 0) * 0.003))
+		if m.middle_button
+			cam.move(vec3(-m.delta.x, m.delta.y, 0.0) * 0.001)
 
-			on_mouse_move(m)
+		on_mouse_move(m)
 
 
 	func mut xmouse_wheel()
-		for w in get_window()
-			let d = w.get_scroll()
-			cam.zoom(exp(d.y * 0.03))
+		let d = get_event().scroll
+		cam.zoom(exp(d.y * 0.03))
 
-			on_mouse_wheel(d)
+		on_mouse_wheel(d)
 
 
 	func mut xkey_down()
-		for w in get_window()
-			let k = w.get_key_code()
-			if k == hui.KEY_LEFT
-				cam.move([-0.05,0,0])
-			if k == hui.KEY_RIGHT
-				cam.move([0.05,0,0])
-			if k == hui.KEY_UP
-				cam.move([0,0.05,0])
-			if k == hui.KEY_DOWN
-				cam.move([0,-0.05,0])
+		let k = get_event().key_code
+		if k == hui.KEY_LEFT
+			cam.move([-0.05,0,0])
+		if k == hui.KEY_RIGHT
+			cam.move([0.05,0,0])
+		if k == hui.KEY_UP
+			cam.move([0,0.05,0])
+		if k == hui.KEY_DOWN
+			cam.move([0,-0.05,0])
 
-			on_key_down(k)
+		on_key_down(k)
 
 
 	func mut xinitialize(out p: hui.Painter)

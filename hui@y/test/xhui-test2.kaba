@@ -17,8 +17,7 @@ Window win 'bla'
 		event_x("area", "hui:mouse-move", on_mouse_move)
 
 	func on_mouse_move()
-		for w in get_window()
-			print(w.get_mouse_position())
+		print(get_event().mouse_position)
 
 	func on_draw(p: hui.Painter)
 		p.set_color(Color.RED)

@@ -176,7 +176,7 @@ bool Panel::_send_event_(Event *e, bool force_if_not_allowed) {
 	e->row_target = win->input.row_target;
 	e->column = win->input.column;
 	e->just_focused = win->input.just_focused;
-	_hui_event_ = *e;
+	win->_current_event_ = *e;
 	if (e->id.num > 0)
 		_set_cur_id_(e->id);
 	else
@@ -211,6 +211,10 @@ bool Panel::_send_event_(Event *e, bool force_if_not_allowed) {
 	win->input.scroll_y = 0;
 
 	return sent;
+}
+
+Event* Panel::get_event() {
+	return &win->_current_event_;
 }
 
 int Panel::_get_unique_id_() {

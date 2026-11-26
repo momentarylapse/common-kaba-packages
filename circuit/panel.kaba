@@ -36,7 +36,8 @@ class CircuitPanel extends hui.Panel
 
 	func __init__(_c: Circuit)
 		from_source("
-DrawingArea area '' grab-focus")
+Panel ? ''
+	DrawingArea area '' grab-focus")
 
 		c := &_c
 
@@ -104,7 +105,7 @@ DrawingArea area '' grab-focus")
 
 	func mut on_left_button_down()
 		sel.type = SelectionType.NONE
-		var m = hui.get_event().mouse
+		var m = get_event().mouse_position
 		for i=>n in c.nodes
 			if (m - project(n.pos)).length() < 20
 				sel.type = SelectionType.NODE
@@ -144,12 +145,12 @@ DrawingArea area '' grab-focus")
 
 	func mut on_mouse_move()
 		if mode == Mode.MOVE_NODE
-			var m = hui.get_event().mouse
+			var m = get_event().mouse_position
 			c.nodes[sel.index].pos = unproject(m)
 			redraw("area")
 
 	func mut on_key_down()
-		if hui.get_event().key == hui.KEY_DELETE
+		if get_event().key_code == hui.KEY_DELETE
 			if sel.type == SelectionType.EDGE
 				#del c.edges[sel.index]
 				c.edges.remove(sel.index)

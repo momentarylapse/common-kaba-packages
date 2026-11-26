@@ -35,8 +35,8 @@ Panel panel ''
 			plotter.plot(p, d, DefaultTheme.fg)
 
 	func mut on_scroll()
-		let m = get_window()!.get_mouse_position()
-		let d = get_window()!.get_scroll()
+		let m = get_event().mouse_position
+		let d = get_event().scroll
 		if get_window()!.is_key_pressed(hui.KEY_CONTROL)
 			plotter.move(m, -d * 20)
 		else
