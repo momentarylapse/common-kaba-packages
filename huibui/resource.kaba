@@ -27,10 +27,10 @@ func load_all_huis(literally: bool) -> hui.Resource[]
 	for f in files
 		var source = os.fs.read_text(conf.dir | f)!
 		var r = hui.parse_resource(source, literally)
-		if r.type in ["Dialog", "Window", "Menu", "Toolbar"]
+		if r.type in ["Window", "Dialog", "Panel", "Menu", "Toolbar"]
 			resource_files.add(conf.dir | f)
 			res.add(r)
 		else
-			print(" UNKNOWN TYPE {{f}}: {{r.type}}")
+			print(" UNKNOWN ROOT TYPE {{f}}: {{r.type}}")
 	return res
 

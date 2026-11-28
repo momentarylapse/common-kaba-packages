@@ -1,4 +1,5 @@
 use hui
+use obs
 use .circuit.*
 
 enum SelectionType
@@ -16,7 +17,9 @@ enum Mode
 	ADD_EDGE
 	MOVE_NODE
 
-class CircuitPanel extends hui.Panel
+class CircuitPanel extends hui.Panel as obs.Node
+	var out_selection_changed = obs.Source(&self, &ind, "selection-changed")
+
 	var c: Circuit&
 	var w, h: float
 	var sel: Selection
@@ -59,9 +62,7 @@ Panel ? ''
 		event_x("area", "hui:key-down", on_key_down)
 
 	func mut redraw()
-		#redraw("area")
-		for w in get_window()
-			pass
+		redraw("area")
 
 
 	func project_u(i: int, u: float) -> vec2
@@ -135,7 +136,7 @@ Panel ? ''
 		else if mode == Mode.DEFAULT
 			if sel.type == SelectionType.NODE
 				mode = Mode.MOVE_NODE
-		on_selection_change()
+		out_selection_changed()
 		redraw("area")
 
 	func mut on_left_button_up()
@@ -283,7 +284,4 @@ Panel ? ''
 
 		p.set_color(COLOR_TEXT)
 		p.draw_str([20, h - 20], "Imax = {{imax}}    Umax = {{umax}}")
-
-	func mut virtual on_selection_change()
-		pass
 

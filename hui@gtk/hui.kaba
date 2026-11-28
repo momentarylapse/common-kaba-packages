@@ -69,6 +69,8 @@ class extern Panel extends Object as Sharable
 	func extern mut event_x(id: string, msg: string, f: Painter->void) -> i32
 	func extern mut remove_event_handler(uid: i32)
 	func extern selfref get_event() -> Event&
+	func selfref get_window() -> Window*
+		return win
 
 
 class extern Window extends Panel
@@ -98,6 +100,8 @@ class extern Window extends Panel
 	func extern mut set_cursor_pos(x: i32, y: i32)
 	func extern get_mouse(out x: i32, out y: i32, button: i32, change: i32) -> bool
 	func extern get_key(key: i32) -> bool
+	func is_key_pressed(key: i32) -> bool
+		return get_key(key)
 	func extern virtual mut on_mouse_move(m: vec2)
 	func extern virtual mut on_mouse_wheel(d: vec2)
 	func extern virtual mut on_mouse_enter(m: vec2)
@@ -159,7 +163,7 @@ class extern Event
 	var mouse_delta: vec2
 	var pressure: f32
 	var scroll: vec2
-	var key: i32
+	var key_code: i32
 	var width: i32
 	var height: i32
 	var left_button: bool

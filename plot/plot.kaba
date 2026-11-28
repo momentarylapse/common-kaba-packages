@@ -17,7 +17,7 @@ Panel panel ''
 
 	func mut add_plot(x: f32[], y: f32[])
 		data_sets.add([x, y])
-		request_redraw()
+		redraw("area")
 
 	func mut optimize_view()
 		plotter.optimize_view(data_sets)
@@ -41,7 +41,7 @@ Panel panel ''
 			plotter.move(m, -d * 20)
 		else
 			plotter.zoom(m, exp(-d.y * 0.1))
-		request_redraw()
+		redraw("area")
 
 
 

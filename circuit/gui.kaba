@@ -1,19 +1,20 @@
 use os.*
+use obs
 use hui
 use .circuit.*
 use .panel.*
 
-class EditorPanel extends CircuitPanel
-	var ed: CircuitEditor&
-	func __init__(e: CircuitEditor)
-		super.__init__(e.c)
-		ed := &e
-	func override mut on_selection_change()
-		ed.load_from_part(nil)
-		if sel.type == SelectionType.EDGE
-			ed.load_from_part(weak(ed.c.edges[sel.index]))
+#class EditorPanel extends CircuitPanel
+#	var ed: CircuitEditor&
+#	func __init__(e: CircuitEditor)
+#		super.__init__(e.c)
+#		ed := &e
+#	func override mut on_selection_change()
+#		ed.load_from_part(nil)
+#		if sel.type == SelectionType.EDGE
+#			ed.load_from_part(weak(ed.c.edges[sel.index]))
 
-class CircuitEditor extends hui.Window
+class CircuitEditor extends hui.Window as obs.Node
 	var c: Circuit
 	var panel: shared![CircuitPanel]
 
@@ -28,7 +29,7 @@ Window ? ''
 			Group ? 'Add'
 				ListView add-type 'what' nobar height=200 noexpandy
 			Group ? 'Part'
-				ListView params 'name\\\\value' nobar format=tT height=120 noexpandy expandx
+				ListView params 'name\\value' nobar format=tT height=120 noexpandy expandx
 			Group ? 'Simulation'
 				Grid ? '' vertical
 					Grid ? ''
@@ -47,7 +48,7 @@ Window ? ''
 						Label ? 'type'
 						ComboBox input-type '⎻\\\\∿\\\\⎍\\\\◢'
 					Button simulate 'Run' expandx")
-		panel = new EditorPanel(self)
+		panel = new CircuitPanel(c)
 		embed("root", 0,0, panel)
 #		for mut t in toolbar(0)
 #			t.from_source("
@@ -60,9 +61,9 @@ Window ? ''
 
 		set_maximized(true)
 
-	#	for t in EdgeType.all()
-	#		set_string("add-type", str(t))
-		set_string("add-type", "Node")
+		for t in EdgeType.all()
+			add_string("add-type", str(t))
+		add_string("add-type", "Node")
 
 		if len(arg) > 0
 			c.import(fs.read_text(arg[0])!)
@@ -74,6 +75,12 @@ Window ? ''
 		event("add-type", on_add_type)
 		event_x("params", "hui:change", on_param)
 		load_from_part(nil)
+
+		panel.out_selection_changed >> create_sink(func()
+			load_from_part(nil)
+			if panel.sel.type == SelectionType.EDGE
+				load_from_part(weak(c.edges[panel.sel.index]))
+		end)
 
 	func mut on_new()
 		panel.res.clear()

@@ -218,7 +218,7 @@ void export_package_hui(kaba::IExporter* e) {
 	e->declare_class_element("Event.mouse_difference", &hui::Event::d);
 	e->declare_class_element("Event.pressure", &hui::Event::pressure);
 	e->declare_class_element("Event.scroll", &hui::Event::scroll);
-	e->declare_class_element("Event.key", &hui::Event::key_code);
+	e->declare_class_element("Event.key_code", &hui::Event::key_code);
 	e->declare_class_element("Event.width", &hui::Event::width);
 	e->declare_class_element("Event.height", &hui::Event::height);
 	e->declare_class_element("Event.left_button", &hui::Event::lbut);
