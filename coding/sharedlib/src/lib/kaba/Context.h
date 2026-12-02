@@ -51,7 +51,9 @@ struct CompilerError {
 
 struct Package : Sharable<base::Empty> {
 	Package(const string& name, const string& version, const Path& directory, Context* ctx);
-	string name;
+	Context* context;
+	string base_name; // "hui"
+	string name; // "hui@gtk"
 	string version;
 	Path directory;
 	Path directory_dynamic;
@@ -60,14 +62,20 @@ struct Package : Sharable<base::Empty> {
 	owned<ExternalLinkData> external;
 	shared<Module> main_module;
 	bool auto_import = false;
-	Path default_directory(Context* ctx) const;
 	std::function<void*(const string&)> get_global_symbol;
+
+	bool matches(const string& name) const;
+	Path default_directory(Context* ctx) const;
+
+	base::result<shared<Module>> load_module(const Path& filename, CompilerFlags flags=CompilerFlags::None);
+	base::result<shared<Module>> create_module_for_source(const string& source, const Path& filename, CompilerFlags flags=CompilerFlags::None);
+	shared<Module> create_empty_module(const Path& filename);
 };
 
 struct Context : IContext {
 	Array<TypeCast> type_casts;
 	owned<TemplateManager> template_manager;
-	owned<ExternalLinkData> external;
+	owned<Package> global_package;
 	shared_array<Module> created_modules;
 
 	shared_array<Operator> global_operators;
@@ -105,9 +113,11 @@ struct Context : IContext {
 	const Class* get_dynamic_type(const VirtualBase* p) const override;
 
 	// internal or already loaded
-	Package* get_package(const string& name) const override;
-	Package* get_package_at(const Path& dir);
-	Package* try_load_package(const Path& dir);
+	Package* _get_package_deprecated(const string& name) override;
+	Package* get_package_by_name(const string& name, const Path& caller) override;
+	Package* get_package_for(const Path& path) override;
+	Package* load_package_for(const Path& path);
+	Package* try_load_package_dir(const Path& dir);
 
 	string type_name(const Class* c) const override;
 	Any dynify(const void* p, const Class* type) const override;
