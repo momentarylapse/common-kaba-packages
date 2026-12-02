@@ -79,7 +79,7 @@ class DocumentSwitcher extends hui.Dialog
 
 
 class EditorWindow extends hui.Window as obs.Node
-	var coding_session: owned![CodingSession]
+	var coding_session: owned![Session]
 	var document_editors: shared![CodeEditor][]
 	var active_editor = nil as CodeEditor*
 	var switcher: shared[DocumentSwitcher]
@@ -103,7 +103,7 @@ Window test 'test' padding=0
 
 		set_maximized(true)
 		
-		coding_session = new CodingSession()
+		coding_session = new Session()
 
 		var mod = hui.KEY_CONTROL
 		var key_next_doc = hui.KEY_CONTROL + hui.KEY_TAB
