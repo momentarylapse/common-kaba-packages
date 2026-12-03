@@ -12,7 +12,7 @@ func run_test(filename: Path, name: string)
 	test_count ++
 	try
 		let r = shell_execute("kaba '{{filename}}'")!
-		let r0 = fs.read_text(str(filename).replace(".kaba", ".reg"))!.replace("\r", "")
+		let r0 = fs.read_text(filename.dirname() + filename.basename_no_ext() + ".reg")!.replace("\r", "")
 		if r == r0
 			print("  {{terminal.GREEN}}OK{{terminal.END}}")
 		else
@@ -22,7 +22,7 @@ func run_test(filename: Path, name: string)
 			print("got:")
 			print(r)
 			error_count ++
-	except Exception as e
+	except Error as e
 		print("  {{terminal.RED}}ERROR{{terminal.END}}")
 		print(e)
 		error_count ++
