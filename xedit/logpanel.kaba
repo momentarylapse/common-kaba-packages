@@ -1,0 +1,41 @@
+use hui
+use obs
+use coding
+use .common.*
+
+
+class LogPanel extends hui.Panel as obs.Node
+	var out_request_open_file = obs.XSource[coding.Location](&self, &ind, "request-open-file")
+	var errors: coding.File.Error[]
+
+	func override __init__()
+		from_source("
+Panel log-panel ''
+	ListView list 'icon\\message\\file' nobar height=160 margintop=8")
+		for mut list in get_control("list") as hui.ListView*
+			list.column_factory(0).set_create(func (id: string) hui.create_control("Label", "!padding=2,markup", id))
+#			list.column_factory(0).set_set(func (c: hui.Control&, t: string) c.set_option("image", t))
+			list.column_factory(1).set_create(func (id: string) hui.create_control("Label", "!padding=2,bold", id))
+			list.column_factory(2).set_create(func (id: string) hui.create_control("Label", "!padding=2,markup", id))
+
+	#	let x = hui.create_image()
+
+		event("list", on_list)
+		set_options("log-panel", "visible=no")
+
+	func mut update(_errors: coding.File.Error[])
+		errors = _errors
+		reset("list")
+		for e in errors
+			let l = e.locations[len(e.locations) - 1]
+			add_string("list", "<span color=red weight=bold>Error</span>\\{{e.message}}\\<span alpha=40%>{{nice_dir(l.filename)}}, line {{l.line+1}}</span>")
+		if len(errors) > 0
+			set_options("log-panel", "visible=yes")
+		else
+			set_options("log-panel", "visible=no")
+
+	func mut on_list()
+		let n = get_int("list")
+		if n >= 0 and n < len(errors)
+			let e = errors[n]
+			out_request_open_file(e.locations[len(e.locations) - 1])

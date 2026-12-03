@@ -1,48 +1,10 @@
 use hui
 use os
 use obs
-use coding.*
+use coding
 use coding.codeeditor.*
-
-
-func find[X](list: X&[], x: X*) -> i32
-	for i=>y in list
-		if y == x
-			return i
-	return -1
-
-
-
-enum MessageType
-	INFO
-	WARNING
-	ERROR
-
-
-func draw_boxed_str(p: hui.Painter, _pos: vec2, str: string, align: i32, style: MessageType)
-	let size = p.get_str_size(str)
-	var pos = _pos
-	if align == 0
-		pos.x -= size.x / 2
-	if align == 1
-		pos.x -= size.x
-	if style == MessageType.ERROR
-		p.set_color(Color(0.6,0.1,0.1, 1))
-	else if style == MessageType.WARNING
-		p.set_color(Color.ORANGE)#xhui::Theme::_default.background_button_danger)
-	else
-		p.set_color([0.3,0.3,0.3, 1])#xhui::Theme::_default.background_button)
-	p.set_roundness(7)
-	p.draw_rect(Rect(pos, pos + size).grow(7))
-	p.set_color(Color.WHITE)#xhui::Theme::_default.text_label)
-	p.set_roundness(0)
-	p.draw_str(pos, str)
-
-
-func nice_dir(dir: os.Path) -> string
-	if dir in os.fs.home_directory
-		return "~/" + str(dir.relative_to(os.fs.home_directory))
-	return str(dir)
+use .logpanel.LogPanel
+use .common.*
 
 
 class DocumentSwitcher extends hui.Dialog
@@ -79,10 +41,11 @@ class DocumentSwitcher extends hui.Dialog
 
 
 class EditorWindow extends hui.Window as obs.Node
-	var coding_session: owned![Session]
+	var coding_session: owned![coding.Session]
 	var document_editors: shared![CodeEditor][]
 	var active_editor = nil as CodeEditor*
 	var switcher: shared[DocumentSwitcher]
+	var log_panel: shared![LogPanel]
 	var activation_counter = 0
 
 	struct Message
@@ -97,13 +60,18 @@ class EditorWindow extends hui.Window as obs.Node
 Window test 'test' padding=0
 	Grid ? ''
 		FileSelector files '' width=250
-		Overlay ? '' expandx
-			TabControl tab 'a' bar=no
-			DrawingArea overlay-area '' ignorehover")
+		Grid main-grid '' spacing=0
+			Overlay ? '' expandx
+				TabControl tab 'a' bar=no
+				DrawingArea overlay-area '' ignorehover")
 
 		set_maximized(true)
-		
-		coding_session = new Session()
+
+		coding_session = new coding.Session()
+
+		log_panel = new LogPanel()
+		log_panel.out_request_open_file >> create_data_sink[coding.Location](on_request_open_file)
+		embed("main-grid", 0, 1, log_panel)
 
 		var mod = hui.KEY_CONTROL
 		var key_next_doc = hui.KEY_CONTROL + hui.KEY_TAB
@@ -199,7 +167,7 @@ Window test 'test' padding=0
 
 
 
-	func mut on_request_open_file(l: Location)
+	func mut on_request_open_file(l: coding.Location)
 		var e = open_document(l.filename)
 		e.set_cursor_pos(l.offset)
 
@@ -212,7 +180,8 @@ Window test 'test' padding=0
 		e.out_changed >> create_sink(update_title)
 		e.out_info >> create_data_sink[string](info)
 		e.out_error >> create_data_sink[string](error)
-		e.out_request_open_file >> create_data_sink[Location](on_request_open_file)
+		e.out_errors >> create_data_sink[coding.File.Error[]](func(errors: coding.File.Error[]) log_panel.update(errors))
+		e.out_request_open_file >> create_data_sink[coding.Location](on_request_open_file)
 
 		set_active(weak(e))
 		var p = weak(e) # FIXME kaba (O_O)'
@@ -280,5 +249,6 @@ Window test 'test' padding=0
 		add_message(MessageType.INFO, message)
 	func mut error(message: string)
 		add_message(MessageType.ERROR, message)
+
 
 

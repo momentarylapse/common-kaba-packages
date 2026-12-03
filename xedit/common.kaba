@@ -1,0 +1,43 @@
+use hui
+use os
+
+
+func find[X](list: X&[], x: X*) -> i32
+	for i=>y in list
+		if y == x
+			return i
+	return -1
+
+
+
+enum MessageType
+	INFO
+	WARNING
+	ERROR
+
+
+func draw_boxed_str(p: hui.Painter, _pos: vec2, str: string, align: i32, style: MessageType)
+	let size = p.get_str_size(str)
+	var pos = _pos
+	if align == 0
+		pos.x -= size.x / 2
+	if align == 1
+		pos.x -= size.x
+	if style == MessageType.ERROR
+		p.set_color(Color(0.6,0.1,0.1, 1))
+	else if style == MessageType.WARNING
+		p.set_color(Color.ORANGE)#xhui::Theme::_default.background_button_danger)
+	else
+		p.set_color([0.3,0.3,0.3, 1])#xhui::Theme::_default.background_button)
+	p.set_roundness(7)
+	p.draw_rect(Rect(pos, pos + size).grow(7))
+	p.set_color(Color.WHITE)#xhui::Theme::_default.text_label)
+	p.set_roundness(0)
+	p.draw_str(pos, str)
+
+
+func nice_dir(dir: os.Path) -> string
+	if dir in os.fs.home_directory
+		return "~/" + str(dir.relative_to(os.fs.home_directory))
+	return str(dir)
+
