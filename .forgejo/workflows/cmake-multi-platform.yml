@@ -90,4 +90,4 @@ jobs:
       run: |
         export KABA_ENVIRONMENT_PATH="${{ steps.strings.outputs.env-dir }}"
         export PATH="${{ steps.strings.outputs.kaba-repo }}/build:$PATH"
-        ${{ steps.strings.outputs.env-dir }}/kaba/kaba tools/run-tests ${{ steps.strings.outputs.env-dir }}/repos/michi.common
+        ${{ steps.strings.outputs.env-dir }}/kaba/kaba tools/run-tests ${{ steps.strings.outputs.env-dir }}/packages
