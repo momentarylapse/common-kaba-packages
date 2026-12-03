@@ -1,6 +1,7 @@
 #pragma once
 
-#include "../base/base.h"
+#include <lib/base/base.h>
+#include "kapi.h"
 
 #if __has_include("../kaba/lib/extern.h")
 #define KABA_EXCEPTION_WRAPPER(CODE) \
@@ -63,7 +64,8 @@ void kaba_raise_exception(KabaException* e);
 class IExporter {
 public:
 	virtual ~IExporter() = default;
-	virtual void package_info(const string& name, const string& version) = 0;
+	virtual void _package_info(const string& name, const string& version, int exporter_kapi_version) = 0;
+	void package_info(const string& name, const string& version);
 	virtual void declare_class_size(const string& name, int size) = 0;
 	virtual void _declare_class_element(const string& name, int offset) = 0;
 	virtual void link(const string& name, void* p) = 0;
@@ -115,6 +117,12 @@ T generic_##NAME(const T& a, O b) { \
 	return a OP b; \
 }
 
+#define CREATE_GENERIC_CMP_OPERATOR(NAME, OP) \
+template<class T, class O = const T&> \
+bool generic_##NAME(const T& a, O b) { \
+	return a OP b; \
+}
+
 CREATE_GENERIC_INPLACE_OPERATOR(assign, =)
 CREATE_GENERIC_OPERATOR(add, +)
 CREATE_GENERIC_INPLACE_OPERATOR(iadd, +=)
@@ -124,6 +132,12 @@ CREATE_GENERIC_OPERATOR(mul, *)
 CREATE_GENERIC_INPLACE_OPERATOR(imul, *=)
 CREATE_GENERIC_OPERATOR(div, /)
 CREATE_GENERIC_INPLACE_OPERATOR(idiv, /=)
+CREATE_GENERIC_CMP_OPERATOR(equal, ==)
+CREATE_GENERIC_CMP_OPERATOR(not_equal, !=)
+CREATE_GENERIC_CMP_OPERATOR(smaller, <)
+CREATE_GENERIC_CMP_OPERATOR(smaller_equal, <=)
+CREATE_GENERIC_CMP_OPERATOR(greater, >)
+CREATE_GENERIC_CMP_OPERATOR(greater_equal, >=)
 
 /*template<class T>
 void generic_assign(T& a, const T& b) {
