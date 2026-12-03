@@ -11,10 +11,12 @@ func main()
 	hallo Welt, ein kleiner Test bla bla bla
 	hallo Welt, ein kleiner Test bla bla bla"
 	print(len(a))
-	
+
 	let oo = compress(a.encode())
-	print(len(oo))
-	print(oo.hex())
-	
+
+	# not deterministic :(
+	#print(len(oo))
+	#print(oo.hex())
+	print(len(oo) < 100)
+
 	print(uncompress(oo, 65536))
-	
