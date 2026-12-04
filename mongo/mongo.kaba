@@ -56,23 +56,24 @@ class Collection as Sharable
 	func insert(doc: Any) -> result[void]
 		var b = json_to_bson(repr(doc))
 		if !_mongoc_collection_insert_one(col, b, nil, nil, nil)
-			raise Error("can not insert")
+			raise Error("can not insert:  {{doc}}")
 		return result_ok
 	func replace(filter: Any, doc: Any) -> result[void]
 		var b = json_to_bson(repr(filter))
 		var d = json_to_bson(repr(doc))
 		if !_mongoc_collection_replace_one(col, b, d, nil, nil, nil)
-			raise Error("can not replace")
+			raise Error("can not replace:  {{filter}}  by  {{doc}}")
+		return result_ok
 	func delete_one(filter: Any) -> result[void]
 		var b = json_to_bson(repr(filter))
 		if !_mongoc_collection_delete_one(col, b, nil, nil, nil)
-			raise Error("can not delete")
+			raise Error("can not delete:  {{filter}}")
 		return result_ok
 	func delete_many(filter: Any) -> result[void]
 		var b = json_to_bson(repr(filter))
 		var reply: int[160]
 		if !_mongoc_collection_delete_many(col, b, nil, &reply, nil)
-			raise Error("can not delete")
+			raise Error("can not delete:  {{filter}}")
 		var r = bson_to_any(&reply)
 		print(repr(r))
 		return result_ok
