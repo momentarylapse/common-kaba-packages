@@ -1,33 +1,37 @@
 use bson.*
 
+class _Client
+class _Collection
+
 func extern _mongoc_init()
 func extern _mongoc_cleanup()
-func extern _mongoc_client_new(uri: u8*) -> void*
-func extern _mongoc_client_get_collection(client: void*, db: u8*, col: u8*) -> void*
-func extern _mongoc_collection_find_with_opts(col: void*, filter: void*, _opts: void*, _prefs: void*) -> void*
-func extern _mongoc_collection_aggregate(col: void*, flags: int, pipeline: void*, x: void*, y: void*) -> void*
-func extern _mongoc_collection_insert_one(col: void*, doc: void*, _opts: void*, _reply: void*, _err: void*) -> bool
-func extern _mongoc_collection_replace_one(col: void*, sel: void*, doc: void*, opts: void*, reply: void*, err: void*) -> bool
-func extern _mongoc_collection_delete_one(col: void*, sel: void*, opts: void*, reply: void*, err: void*) -> bool
-func extern _mongoc_collection_delete_many(col: void*, sel: void*, opts: void*, reply: void*, err: void*) -> bool
-func extern _mongoc_cursor_next(cur: void*, bson: void*) -> bool
-func extern _mongoc_cursor_destroy(cur: void*)
-func extern _mongoc_collection_destroy(col: void*)
-func extern _mongoc_client_destroy(client: void*)
+func extern _mongoc_client_new(uri: u8&) -> _Client*
+func extern _mongoc_client_get_collection(client: _Client&, db: u8&, col: u8&) -> _Collection*
+func extern _mongoc_collection_find_with_opts(col: _Collection&, filter: Bson&, _opts: Bson*, _prefs: void*) -> Bson*
+func extern _mongoc_collection_aggregate(col: _Collection&, flags: int, pipeline: Bson*, opts: Bson*, _prefs: void*) -> Bson*
+func extern _mongoc_collection_insert_one(col: _Collection&, doc: Bson&, _opts: Bson*, _reply: Bson*, _err: void*) -> bool
+func extern _mongoc_collection_replace_one(col: _Collection&, sel: Bson&, doc: Bson&, opts: Bson*, reply: Bson*, err: void*) -> bool
+func extern _mongoc_collection_delete_one(col: _Collection&, sel: Bson&, opts: Bson*, reply: Bson*, err: void*) -> bool
+func extern _mongoc_collection_delete_many(col: _Collection&, sel: Bson&, opts: Bson*, reply: Bson*, err: void*) -> bool
+func extern _mongoc_cursor_next(cur: Bson&, bson: Bson*&) -> bool
+func extern _mongoc_cursor_destroy(cur: Bson&)
+func extern _mongoc_collection_destroy(col: _Collection&)
+func extern _mongoc_client_destroy(client: _Client&)
 
 
-func create_client(host: string) -> result[shared![MongoClient]]
+func create_client(host: string) -> result[shared![Client]]
 	_any_allow_simple_output = false
 	_mongoc_init()
-	var client = __mongo_client_new("mongodb://{{host}}:27017/?appname=kaba")
-	if !client
-		raise Error("can not connect to {{host}}")
-	return new MongoClient(client)
+	for client in __mongo_client_new("mongodb://{{host}}:27017/?appname=kaba")
+		return new Client(&client)
+	raise Error("can not connect to {{host}}")
 
-class MongoClient as Sharable
-	var client: void*
-	func __init__(c: void*)
-		client = c
+
+class Client as Sharable
+	var client: _Client&
+
+	func __init__(c: _Client&)
+		client := c
 
 	func __delete__()
 		if client
@@ -35,43 +39,50 @@ class MongoClient as Sharable
 		_mongoc_cleanup()
 
 	func collection(db: string, col: string) -> result[xfer[Collection]]
-		var c = new Collection()
-		c.col = __mongoc_client_get_collection(client, db, col)
-		if !c.col
-			raise Error("can not open collection")
-		return give(c)
+		for c in __mongoc_client_get_collection(client, db, col)
+			return new Collection(&c)
+		raise Error("can not open collection '{{db}}:{{col}}'")
 
 
 class Collection as Sharable
-	var col: void* = nil
-	func __delete__()
-		if col
-			_mongoc_collection_destroy(col)
+	var col: _Collection&
+
+	func mut __init__(c: _Collection&)
+		col := c
+
+	func mut __delete__()
+		_mongoc_collection_destroy(col)
+
 	func find(filter: Any) -> xfer[Result]
-		var b = json_to_bson(repr(filter))
+		var b = json_to_bson(repr(filter))!
 		return new Result(_mongoc_collection_find_with_opts(col, b, nil, nil))
+
 	func aggregate(pattern: Any) -> xfer[Result]
-		var b = json_to_bson(repr(pattern))
+		var b = json_to_bson(repr(pattern))!
 		return new Result(_mongoc_collection_aggregate(col, 0, b, nil, nil))
-	func insert(doc: Any) -> result[void]
-		var b = json_to_bson(repr(doc))
+
+	func mut insert(doc: Any) -> result[void]
+		var b = json_to_bson(repr(doc))!
 		if !_mongoc_collection_insert_one(col, b, nil, nil, nil)
 			raise Error("can not insert:  {{doc}}")
 		return result_ok
-	func replace(filter: Any, doc: Any) -> result[void]
-		var b = json_to_bson(repr(filter))
-		var d = json_to_bson(repr(doc))
+
+	func mut replace(filter: Any, doc: Any) -> result[void]
+		var b = json_to_bson(repr(filter))!
+		var d = json_to_bson(repr(doc))!
 		if !_mongoc_collection_replace_one(col, b, d, nil, nil, nil)
 			raise Error("can not replace:  {{filter}}  by  {{doc}}")
 		return result_ok
-	func delete_one(filter: Any) -> result[void]
-		var b = json_to_bson(repr(filter))
+
+	func mut delete_one(filter: Any) -> result[void]
+		var b = json_to_bson(repr(filter))!
 		if !_mongoc_collection_delete_one(col, b, nil, nil, nil)
 			raise Error("can not delete:  {{filter}}")
 		return result_ok
-	func delete_many(filter: Any) -> result[void]
-		var b = json_to_bson(repr(filter))
-		var reply: int[160]
+
+	func mut delete_many(filter: Any) -> result[void]
+		var b = json_to_bson(repr(filter))!
+		var reply: Bson
 		if !_mongoc_collection_delete_many(col, b, nil, &reply, nil)
 			raise Error("can not delete:  {{filter}}")
 		var r = bson_to_any(&reply)
@@ -80,28 +91,31 @@ class Collection as Sharable
 
 
 class Result as Sharable
-	var cur: void*
-	var doc: void*
-	func __init__(_cur: void*)
+	var cur: Bson*
+	var doc: Bson* = nil
+	func __init__(_cur: Bson*)
 		cur = _cur
 	func __delete__()
-		if cur
-			_mongoc_cursor_destroy(cur)
+		for c in cur
+			_mongoc_cursor_destroy(&c)
 	func has_more() -> bool
-		return _mongoc_cursor_next(cur, &doc)
+		for c in cur
+			return _mongoc_cursor_next(&c, &doc)
+		return false
 		# bson_to_json(doc)
 	func json() -> string
-		return bson_to_json(doc)
+		return bson_to_json(doc!)
 	func get() -> Any
-		return bson_to_any(doc)
+		return bson_to_any(doc!)
 
 
-func __mongo_client_new(uri: string) -> void*
+func __mongo_client_new(uri: string) -> _Client*
 	var t = uri
 	t.add(0)
 	return _mongoc_client_new(&t[0])
 
-func __mongoc_client_get_collection(client: void*, db: string, col: string) -> void*
+
+func __mongoc_client_get_collection(client: _Client&, db: string, col: string) -> _Collection*
 	var t1 = db
 	t1.add(0)
 	var t2 = col

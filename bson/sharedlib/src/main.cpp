@@ -6,7 +6,7 @@
 extern "C" {
 __attribute__ ((visibility ("default")))
 void export_symbols(kaba::IExporter* e) {
-	e->package_info("bson", "3");
+	e->package_info("bson", "4");
 
 	e->link_func("_bson_new_from_json", &bson_new_from_json);
 	e->link_func("_bson_as_canonical_extended_json", &bson_as_canonical_extended_json);
