@@ -15,7 +15,7 @@ Panel log-panel ''
 		for mut list in get_control("list") as hui.ListView*
 			list.column_factory(0).set_create(func (id: string) hui.create_control("Label", "!padding=2,markup", id))
 #			list.column_factory(0).set_set(func (c: hui.Control&, t: string) c.set_option("image", t))
-			list.column_factory(1).set_create(func (id: string) hui.create_control("Label", "!padding=2,bold", id))
+			list.column_factory(1).set_create(func (id: string) hui.create_control("Label", "!padding=2,bold,monospace", id))
 			list.column_factory(2).set_create(func (id: string) hui.create_control("Label", "!padding=2,markup", id))
 
 	#	let x = hui.create_image()
@@ -28,7 +28,7 @@ Panel log-panel ''
 		reset("list")
 		for e in errors
 			let l = e.locations[len(e.locations) - 1]
-			add_string("list", "<span color=red weight=bold>Error</span>\\{{e.message}}\\<span alpha=40%>{{nice_dir(l.filename)}}, line {{l.line+1}}</span>")
+			add_string("list", "<span color='red' weight='bold'>Error</span>\\{{e.message}}\\<span alpha='40%'>{{nice_dir(l.filename)}}, line {{l.line+1}}</span>")
 		if len(errors) > 0
 			set_options("log-panel", "visible=yes")
 		else
