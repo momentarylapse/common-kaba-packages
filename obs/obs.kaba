@@ -77,16 +77,16 @@ func xsubscribe[X](source: XSource[X], sink: XSink[X])
 #-----------------------------------------------------------------
 # experimental
 
-#struct MoveInfo
-#	var from, to: os.Path
+struct MoveInfo
+	var from, to: os.Path
 
 
-#class extern FileWatcher as Node
-#	var out_edited = XSource[os.Path](&self, &ind, "edited")
-#	var out_created = XSource[os.Path](&self, &ind, "created")
-#	var out_deleted = XSource[os.Path](&self, &ind, "deleted")
-#	var out_moved = XSource[MoveInfo](&self, &ind, "moved")
-#	func extern mut __init__()
-#	func extern virtual mut __delete__()
-#	func extern add(path: os.Path)
+class extern FileWatcher as Node
+	var out_edited = XSource[os.Path](&self, &ind, "edited")
+	var out_created = XSource[os.Path](&self, &ind, "created")
+	var out_deleted = XSource[os.Path](&self, &ind, "deleted")
+	var out_moved = XSource[MoveInfo](&self, &ind, "moved")
+	func extern mut __init__()
+	func extern virtual mut __delete__()
+	func extern add(path: os.Path)
 
