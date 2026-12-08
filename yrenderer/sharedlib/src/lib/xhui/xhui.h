@@ -20,9 +20,8 @@ void init(const Array<string> &arg, const string& app_name);
 void run(); // wait_till_all_windows_closed
 void do_single_main_loop();
 
-	extern ColorSpace color_space_display;
-	extern ColorSpace color_space_shaders;
-	extern ColorSpace color_space_input;
+	extern ColorSpace color_space_shaders; // can be chosen
+	extern const ColorSpace color_space_input; // always sRGB!
 
 
 enum class Flags {
@@ -159,8 +158,10 @@ enum {
 	KEY_ANY,
 	KEY_CONTROL = 256,
 	KEY_SHIFT = 512,
-	KEY_ALT = 1024,
-	KEY_SUPER = 2048 // mac: command
+	KEY_ALT = 1024, // mac: "option"
+	KEY_SUPER = 2048, // pc: "windows", mac: "command"
+	KEY_META = 4096, // NOPE
+	KEY_HYPER = 8192 // NOPE
 };
 
 namespace event_id {

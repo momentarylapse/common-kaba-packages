@@ -166,6 +166,14 @@ bool Panel::handle_event_p(const string &id, const string &msg, Painter *p) {
 	return any_match;
 }
 
+InputState& Panel::get_event() {
+	return get_window()->state;
+}
+
+void Panel::redraw(const string&) {
+	request_redraw();
+}
+
 void Panel::set_string(const string& id, const string& text) {
 	for (auto& c: controls)
 		if (c->id == id)
@@ -286,6 +294,8 @@ void Panel::expand(const string& id, bool expanded) {
 }
 
 void Panel::set_visible(const string& id, bool visible) {
+	if (id == this->id)
+		this->visible = visible;
 	for (auto& c: controls)
 		if (c->id == id)
 			c->visible = visible;

@@ -18,9 +18,9 @@
 
 namespace yrenderer {
 
-WindowRenderer::WindowRenderer(Context* ctx, GLFWwindow* win, bool _gamma_correction, SyncMode _sync_mode) : TargetRenderer(ctx, "win") {
+WindowRenderer::WindowRenderer(Context* ctx, GLFWwindow* win, OutputFlags _flags, SyncMode _sync_mode) : TargetRenderer(ctx, "win") {
 	window = win;
-	gamma_correction = _gamma_correction;
+	flags = _flags;
 	sync_mode = _sync_mode;
 	if (ctx and window) {
 #if HAS_LIB_GLFW
@@ -73,6 +73,7 @@ void WindowRenderer::draw(const RenderParams& params) {
 		c->prepare(sub_params);
 
 	bool prev_srgb = nix::get_srgb();
+	bool gamma_correction = ((int)flags & (int)OutputFlags::INPUT_SRGB) == 0;
 	nix::set_srgb(gamma_correction);
 	nix::bind_frame_buffer(_frame_buffer);
 
