@@ -63,6 +63,7 @@ class CodeEditor extends hui.Panel as obs.Node
 	var out_error = obs.XSource[string](&self, &ind, "error")
 	var out_errors = obs.XSource[File.Error[]](&self, &ind, "errors")
 	var out_request_open_file = obs.XSource[Location](&self, &ind, "request-open-file")
+#	var out_request_reload = obs.Source(&self, &ind, "request-reload")
 
 	var filename: os.Path
 	var edit: hui.MultilineEdit&
@@ -72,6 +73,9 @@ class CodeEditor extends hui.Panel as obs.Node
 	var last_usage_counter = -1
 	var session: Session&
 	var file: owned![File]
+	var watcher: owned![obs.FileWatcher]
+	var id_watcher = -1
+	var ignore_next_file_change = false
 	var auto_suggestions: string[]
 	var auto_suggestions_offset = 0
 	var auto_suggestion_popup: shared[hui.Menu]
@@ -87,6 +91,8 @@ Dialog coding-panel ''
 			MultilineEdit edit '' grabfocus monospace linenumbers focusframe=no
 			Grid ? '' padding=25
 				Label ? '' ignorehover expandx
+				Grid ? ''
+					Button reload 'File changed externally. Reload?' danger shrinky hidden
 				Grid search-grid '' class=card hidden
 					Edit search-pattern '' width=300
 					Grid ? ''
@@ -103,6 +109,8 @@ Dialog coding-panel ''
 
 		theme := session.get_theme()
 		file = session.create_file("x.txt")
+
+		watcher = new obs.FileWatcher()
 
 		id_edit = "edit"
 		id_structure = "structure"
@@ -135,6 +143,8 @@ Dialog coding-panel ''
 		event("search-close", search_end)
 		event("search-replace-next", search_replace_next)
 
+		event("reload", reload)
+
 		for i in 0:100
 			let _ = event("insert-suggestion-{{i}}", func()
 				edit.replace_range(edit.cursor_pos, edit.cursor_pos, auto_suggestions[i][auto_suggestions_offset:])
@@ -142,10 +152,19 @@ Dialog coding-panel ''
 
 		hui.run_later(0.1, func() activate(id_edit))
 
+		watcher.out_edited >> create_data_sink[os.Path](func(p: os.Path)
+			if ignore_next_file_change
+				ignore_next_file_change = false
+			else
+				set_visible("reload", true)
+		end)
+		id_watcher = hui.run_repeated(2.0, func() watcher.iterate())
+
 
 	func override __delete__()
 		if id_later >= 0
 			hui.cancel_runner(id_later)
+		hui.cancel_runner(id_watcher)
 
 
 	func mut on_structure()
@@ -220,11 +239,17 @@ Dialog coding-panel ''
 			file.set_filename(filename)
 			update_highlight_all()
 			update_structure()
+			watcher.add(filename)
 
 
 	func mut load(_filename: os.Path)
-		try edit.set_string(os.fs.read_text(_filename)!)
 		set_filename(_filename)
+		reload()
+
+
+	func mut reload()
+		set_visible("reload", false)
+		try edit.set_string(os.fs.read_text(filename)!)
 
 		edit.clear_history()
 		edit.set_save_state()
@@ -234,6 +259,7 @@ Dialog coding-panel ''
 
 	func mut save(_filename: os.Path)
 		set_filename(_filename)
+		ignore_next_file_change = true
 		try os.fs.write_text(filename, trim_line_endings(edit.text))!
 		edit.set_save_state()
 
