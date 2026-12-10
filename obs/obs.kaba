@@ -88,5 +88,6 @@ class extern FileWatcher as Node
 	var out_moved = XSource[MoveInfo](&self, &ind, "moved")
 	func extern mut __init__()
 	func extern virtual mut __delete__()
-	func extern add(path: os.Path)
+	func extern mut add(path: os.Path)
+	func extern mut iterate()
 

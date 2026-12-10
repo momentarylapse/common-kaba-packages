@@ -108,6 +108,7 @@ void export_package_obs(kaba::IExporter* e) {
 		e->link_class_func("FileWatcher.__init__", &kaba::generic_init<obs::FileWatcher>);
 		e->link_virtual("FileWatcher.__delete__", &kaba::generic_virtual<obs::FileWatcher>::__delete__, &w);
 		e->link_class_func("FileWatcher.add", &obs::FileWatcher::add);
+		e->link_class_func("FileWatcher.iterate", &obs::FileWatcher::iterate);
 	}
 }
 
