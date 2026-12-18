@@ -79,32 +79,24 @@ class CodeEditor extends hui.Panel as obs.Node
 	var auto_suggestions: string[]
 	var auto_suggestions_offset = 0
 	var auto_suggestion_popup: shared[hui.Menu]
+	var search_box: shared![SearchBox]
 	var id_later = -1
 
 
 	func __init__(s: Session&)
 		session := s
 		from_source("
-Dialog coding-panel ''
+Panel coding-panel ''
 	Grid ? ''
 		Overlay ? ''
 			MultilineEdit edit '' grabfocus monospace linenumbers focusframe=no
-			Grid ? '' padding=25
+			Grid overlay-grid '' padding=25
 				Label ? '' ignorehover expandx
 				Grid ? ''
 					Button reload 'File changed externally. Reload?' danger shrinky hidden
-				Grid search-grid '' class=card hidden
-					Edit search-pattern '' width=300
-					Grid ? ''
-						Button search-next '>' width=25
-						Button search-prev '<' width=25
-						Button search-close 'x' width=25
-					---|
-					Edit search-replace '' noexpandx
-					Grid ? ''
-						Button search-replace-next 'replace' noexpandx
+				.
 		ListView structure 'symbol' nobar style=compact width=250
-)")
+")
 		propagate_events = true
 
 		theme := session.get_theme()
@@ -124,6 +116,9 @@ Dialog coding-panel ''
 		edit.set_option("linenumbers", "")
 		edit.set_option("showindents", "")
 
+		search_box = new SearchBox(&self)
+		embed("overlay-grid", 2, 0, search_box)
+
 		var list = get_control(id_structure)! as hui.ListView&
 		list.column_factory(0).set_create(func(id: string) hui.create_control("Label", "!markup,paddingy=2", id))
 
@@ -132,16 +127,6 @@ Dialog coding-panel ''
 		event_x(id_edit, "hui:key-down", on_edit_key_down)
 
 		event_x(id_structure, "hui:select", on_structure)
-
-		event_x("search-pattern", "hui:changed", on_search_changed)
-		event_x("search-pattern", "hui:activate-dialog-default", search_next) # [Return]
-		event_x("search-pattern", "hui:key-down", on_search_key_down)
-		event("search-next", search_next)
-		event_x("search-replace", "hui:changed", on_search_replace_changed)
-		event_x("search-replace", "hui:activate-dialog-default", search_replace_next) # [Return]
-		event_x("search-replace", "hui:key-down", on_search_replace_key_down)
-		event("search-close", search_end)
-		event("search-replace-next", search_replace_next)
 
 		event("reload", reload)
 
@@ -180,13 +165,15 @@ Dialog coding-panel ''
 			mod = hui.KEY_SUPER
 		let k = get_event().key_code
 		if k == mod + hui.KEY_F
-			search_start()
+			search_box.start()
 		if k == mod + hui.KEY_R
-			search_start_replace()
+			search_box.start_replace()
 		if k == mod + hui.KEY_B
 			show_errors()
 		if k == mod + hui.KEY_SPACE
 			auto_suggest()
+		if k == mod + hui.KEY_ESCAPE
+			search_box.close()
 
 
 	var xcounter = 0
@@ -221,18 +208,6 @@ Dialog coding-panel ''
 					out_error.notify("unknown symbol")
 
 
-	func mut on_search_key_down()
-		let k = get_event().key_code
-		if k == hui.KEY_ESCAPE
-			search_end()
-
-
-	func mut on_search_replace_key_down()
-		let k = get_event().key_code
-		if k == hui.KEY_ESCAPE
-			search_end()
-
-
 	func mut set_filename(_filename: os.Path)
 		if filename != _filename
 			filename = _filename
@@ -253,6 +228,8 @@ Dialog coding-panel ''
 
 		edit.clear_history()
 		edit.set_save_state()
+		update_highlight_all()
+		update_structure()
 
 		out_changed.notify()
 
@@ -403,64 +380,116 @@ Dialog coding-panel ''
 			auto_suggestion_popup!.popup(&self)
 
 
-	func mut search_start()
+class SearchBox extends hui.Panel
+	var editor: CodeEditor&
+	var edit: hui.MultilineEdit&
+	var search_pos = 0
+	var reached_end = false
+
+	func mut __init__(e: CodeEditor&)
+		editor := e
+		edit := editor.edit
+
+		from_source("
+Panel search-box ''
+	Grid search-grid '' class=card hidden
+		Edit pattern '' width=300
+		Grid ? ''
+			Button next '>' width=25
+			Button prev '<' width=25
+			Button close 'x' width=25
+		---|
+		Edit replace '' noexpandx
+		Grid ? ''
+			Button replace-next 'replace' noexpandx
+")
+
+		event_x("pattern", "hui:changed", on_search_changed)
+		event_x("pattern", "hui:activate-dialog-default", next) # [Return]
+		event_x("pattern", "hui:key-down", on_search_key_down)
+		event("next", next)
+		event_x("replace", "hui:changed", on_replace_changed)
+		event_x("replace", "hui:activate-dialog-default", replace_next) # [Return]
+		event_x("replace", "hui:key-down", on_replace_key_down)
+		event("close", close)
+		event("replace-next", replace_next)
+
+
+	func mut on_search_key_down()
+		let k = get_event().key_code
+		if k == hui.KEY_ESCAPE
+			close()
+
+
+	func mut on_replace_key_down()
+		let k = get_event().key_code
+		if k == hui.KEY_ESCAPE
+			close()
+
+
+	func mut start()
 		let p0 = min(edit.selection_start, edit.cursor_pos)
 		let p1 = max(edit.selection_start, edit.cursor_pos)
 		search_pos = p0
 		set_visible("search-grid", true)
-		activate("search-pattern")
+		activate("pattern")
 
 		if p0 == p1
-			search_find(search_pos)
+			find(search_pos)
 		else
-			set_string("search-pattern", edit.text[p0:p1].escape())
-			set_options("search-pattern", "select")
+			set_string("pattern", edit.text[p0:p1].escape())
+			set_options("pattern", "select")
 
 
-	func mut search_start_replace()
-		search_start()
+	func mut start_replace()
+		start()
 
 
-	func mut search_next()
-		let p0 = min(edit.selection_start, edit.cursor_pos)
-		if search_find(p0 + 1)
+	func mut next()
+		let p0 = if reached_end
+			0
+		else
+			min(edit.selection_start, edit.cursor_pos)
+		reached_end = false
+		if find(p0 + 1)
 			search_pos = edit.selection_start
+		else
+			reached_end = true
+			editor.out_info("Reached end of file. Start from top?")
 
 
-	func mut search_replace_next()
-		let filler = get_string("search-replace").unescape()
+	func mut replace_next()
+		let filler = get_string("replace").unescape()
 		if len(filler) == 0
 			return
 
 		let p0 = min(edit.selection_start, edit.cursor_pos)
 		let p1 = max(edit.selection_start, edit.cursor_pos)
-		if search_find(p0)
+		if find(p0)
 			edit.replace_range(p0, p1, filler)
-		if search_find(p0 + 1)
+		if find(p0 + 1)
 			search_pos = edit.selection_start
 
 
-	func mut search_end()
+	func mut close()
 		set_visible("search-grid", false)
-		activate(id_edit)
+		editor.activate(editor.id_edit)
 
 
-	func mut search_find(pos0: i32) -> bool
-		let pattern = get_string("search-pattern").unescape()
+	func mut find(pos0: i32) -> bool
+		let pattern = get_string("pattern").unescape()
 		if len(pattern) == 0
 			return false
-		for p1 in edit.text.find(pattern, pos0 + 1)
+		for p1 in edit.text.find(pattern, pos0)
 			edit.set_cursor_pos(p1)
 			edit.set_cursor_pos(p1 + len(pattern), hui.CursorMovingMode.SELECTING)
 			return true
 		return false
 
 	func mut on_search_changed()
-		let _ = search_find(search_pos)
-	func mut on_search_replace_changed()
-		let _ = search_find(search_pos)
-
-	var search_pos = 0
+		let _ = find(search_pos)
+	func mut on_replace_changed()
+		let _ = find(search_pos)
 
 
 
