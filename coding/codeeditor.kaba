@@ -435,10 +435,13 @@ Panel search-box ''
 		activate("pattern")
 
 		if p0 == p1
+			# no selection -> keep previous pattern
 			find(search_pos)
 		else
+			# selection -> use as pattern
+			# (no need to find(), since we're already there)
 			set_string("pattern", edit.text[p0:p1].escape())
-			set_options("pattern", "select")
+		set_options("pattern", "select")
 
 
 	func mut start_replace()
@@ -449,9 +452,9 @@ Panel search-box ''
 		let p0 = if reached_end
 			0
 		else
-			min(edit.selection_start, edit.cursor_pos)
+			min(edit.selection_start, edit.cursor_pos) + 1
 		reached_end = false
-		if find(p0 + 1)
+		if find(p0)
 			search_pos = edit.selection_start
 		else
 			reached_end = true
@@ -485,6 +488,7 @@ Panel search-box ''
 			edit.set_cursor_pos(p1 + len(pattern), hui.CursorMovingMode.SELECTING)
 			return true
 		return false
+
 
 	func mut on_search_changed()
 		let _ = find(search_pos)
