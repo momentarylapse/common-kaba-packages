@@ -71,8 +71,8 @@ class ViewPort extends Object as obs.Node
 		return (pos - ang * [0,0,radius], ang, fov, radius*0.01, radius*1000, [0,0])
 
 
-func scale_area(area: Rect, scale: f32) -> Rect
-	return Rect(area.p00() * scale, area.p11() * scale)
+func scale_area(area: Rect, scale: vec2) -> Rect
+	return Rect(area.x1 * scale.x, area.x2 * scale.x, area.y1 * scale.y, area.y2 * scale.y)
 
 
 struct MouseInfo

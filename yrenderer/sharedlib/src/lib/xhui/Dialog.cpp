@@ -75,16 +75,6 @@ Dialog::Dialog(const string& _title, int _width, int _height, Panel* parent, Dia
 	area = {0, min_width_user, 0, min_height_user};
 	float wp = Theme::_default.window_padding;
 	padding = rect(wp, wp, wp, wp);
-
-	// forward default activation ([Return] key) to default button
-	event_x("*", event_id::ActivateDialogDefault, [this] {
-		for (auto c: controls)
-			if (c->type == ControlType::Button) {
-				auto b = static_cast<Button*>(c);
-				if (b->_default)
-					b->emit_event(event_id::Activate, true);
-			}
-	});
 }
 
 Dialog::Dialog(const string& id, Panel* parent) : Dialog("", 400, 300, parent) {
@@ -158,7 +148,7 @@ void Dialog::set_title(const string& title) {
 
 rect Dialog::suggest_area(const rect& parent_area) const {
 	const vec2 m = parent_area.center();
-	const vec2 size = effective_min_size();
+	const vec2 size = vec2::min(effective_min_size(), parent_area.size() - vec2(30, 30));
 	if (flags & DialogFlags::FixedPosition)
 		return {pos, pos + size};
 	return {m - size/2, m + size/2};
