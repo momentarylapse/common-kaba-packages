@@ -118,7 +118,7 @@ public:
 
 
 void export_package_xhui(kaba::IExporter* e) {
-	e->package_info("hui", "0.26");
+	e->package_info("hui", "0.28");
 
 
 //	e->link_class_func("future[Color].__init__", &kaba::generic_init<kaba::KabaFuture<color>>);
@@ -276,6 +276,7 @@ void export_package_xhui(kaba::IExporter* e) {
 		e->link_class_func("Panel.activate", &xhui::Panel::activate);
 		//e->link_class_func("Panel.is_active", &xhui::Panel::is_active);
 		e->link_class_func("Panel.from_source", &xhui::Panel::from_source);
+		e->link_class_func("Panel.from_resource", (void(xhui::Panel::*)(const string&))&xhui::Panel::from_resource);
 		e->link_class_func("Panel.add_control", &xhui::Panel::add_control);
 		e->link_class_func("Panel.embed", &xhui::Panel::embed);
 		e->link_class_func("Panel.unembed", &xhui::Panel::unembed);

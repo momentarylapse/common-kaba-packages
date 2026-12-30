@@ -69,7 +69,9 @@ public:
 	virtual void _draw(Painter *p) {}
 
 	void request_redraw();
+	void request_update_layout();
 	bool has_focus() const;
+	bool has_hover() const;
 	void prevent_event_propagation();
 
 	ControlType type;

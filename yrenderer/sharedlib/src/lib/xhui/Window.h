@@ -41,6 +41,17 @@ struct InputState {
 	int key_char = 0;
 };
 
+enum class CursorType {
+	Default,
+	IBeam,
+	Crosshair,
+	PointingHand,
+	ResizeHorizontal,
+	ResizeVertical,
+	ResizeAll,
+	NotAllowed
+};
+
 class Window : public Panel {
 	friend class Painter;
 	friend class Control;
@@ -57,6 +68,7 @@ public:
 	void _compress_events();
 
 	void redraw(const string& id);
+	void update_layout();
 
 	string get_title() const { return title; }
 	void set_title(const string& t);
@@ -118,6 +130,7 @@ protected:
 	bool allow_event_propagation = true;
 
 	bool _refresh_requested = true;
+	bool _update_layout_requested = true;
 	void _on_draw();
 
 	Control* get_hover_control(const vec2& p);
@@ -155,6 +168,7 @@ public:
 	bool _destroy_requested = false;
 
 	void set_key_code(const string& id, int key_code);
+	void set_cursor(CursorType type);
 
 	shared_array<Dialog> dialogs;
 	base::promise<void> end_run_promise;

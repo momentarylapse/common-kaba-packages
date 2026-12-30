@@ -50,6 +50,9 @@ class extern Material
 		source: Alpha
 		destination: Alpha
 	var pass0: Pass
+	var num_passes: i32
+	func extern selfref get_pass(i: i32) -> Pass&
+	func extern mut set_num_passes(n: i32)
 	struct extern Friction as @noauto
 		sliding: f32
 		_static: f32
@@ -58,6 +61,7 @@ class extern Material
 	var friction: Friction
 	func extern mut __init__()
 	func extern __delete__()
+	func extern mut __assign__(o: Material)
 #	func extern mut add_uniform(name: string, p: float*, size: int)
 
 
@@ -98,7 +102,7 @@ class extern Context as @noauto
 	func extern load_texture(path: os.Path) -> result[shared![Texture]]
 	func extern load_shader(path: os.Path) -> result[shared![Shader]]
 	func extern create_shader(source: string) -> result[shared![Shader]]
-	func extern load_surface_shader(path: os.Path, render_path: string, vertex_module: string, geometry_module: string) -> result[shared![Shader]]
+	func extern load_surface_shader(path: os.Path, render_path: string, vertex_module: string, geometry_module: string, tessellation_module: string) -> result[shared![Shader]]
 	func extern load_shader_module(path: os.Path) -> result[void]
 
 
@@ -120,9 +124,10 @@ class extern RenderData as @noauto
 
 class extern RenderViewData
 	func extern __init__(ctx: Context&)
-	func extern set_view(params: RenderParams, cam: CameraParams, proj=(nil as mat4*))
-	func extern get_shader(material: Material*, pass_no: i32, vertex_shader_module: string, geometry_shader_module="", tessellation_module="") -> Shader&
-	func extern start(params: RenderParams, matrix: mat4, shader: Shader*, material: Material*, pass_no: i32, top: PrimitiveTopology, vb: VertexBuffer*) -> RenderData&
+	func extern mut set_view(params: RenderParams, cam: CameraParams, proj=(nil as mat4*))
+	func extern mut get_shader(material: Material*, pass_no: i32, vertex_shader_module: string, geometry_shader_module="", tessellation_module="") -> Shader&
+	func extern mut clear_shader(material: Material*)
+	func extern mut start(params: RenderParams, matrix: mat4, shader: Shader*, material: Material*, pass_no: i32, top: PrimitiveTopology, vb: VertexBuffer*) -> RenderData&
 
 class extern LineHelper
 	func extern mut __init__()
