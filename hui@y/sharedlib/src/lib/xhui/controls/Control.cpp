@@ -82,9 +82,20 @@ void Control::request_redraw() {
 	//msg_write(id + "  can not refresh  " + p2s(owner));
 }
 
+void Control::request_update_layout() {
+	if (auto w = get_window())
+		w->update_layout();
+}
+
 bool Control::has_focus() const {
 	if (auto w = get_window())
 		return w->focus_control == this;
+	return false;
+}
+
+bool Control::has_hover() const {
+	if (auto w = get_window())
+		return w->hover_control == this;
 	return false;
 }
 

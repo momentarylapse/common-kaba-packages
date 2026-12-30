@@ -4,6 +4,7 @@
 #include "Context.h"
 #include "Dialog.h"
 #include "Theme.h"
+#include "TextLayout.h"
 #include "Application.h"
 #include "controls/Control.h"
 #include "controls/HeaderBar.h"
@@ -11,8 +12,7 @@
 #include <lib/base/optional.h>
 #include <lib/os/time.h>
 #include <lib/os/msg.h>
-
-#include "TextLayout.h"
+#include <lib/layout/iter.h>
 
 
 namespace xhui {
@@ -304,7 +304,7 @@ void Window::_scroll_callback(GLFWwindow *window, double xoffset, double yoffset
 
 void Window::_refresh_callback(GLFWwindow *window) {
 	auto w = (Window*)glfwGetWindowUserPointer(window);
-	w->_refresh_requested = true;
+	w->redraw("");
 }
 
 void Window::_resize_callback(GLFWwindow* window, int width, int height) {
@@ -313,14 +313,14 @@ void Window::_resize_callback(GLFWwindow* window, int width, int height) {
 
 //	if (w->context)
 //		w->context->resize(width, height);
-	w->_refresh_requested = true;
+	w->update_layout();
 }
 
 void Window::_content_scale_callback(GLFWwindow *window, float fx, float fy) {
 	auto w = (Window*)glfwGetWindowUserPointer(window);
 	//msg_write(format("ui scale: %f", fx));
 	w->ui_scale = fx;
-	w->_refresh_requested = true;
+	w->update_layout();
 }
 
 void Window::_framebuffer_size_callback(GLFWwindow *window, int width, int height) {
@@ -328,11 +328,18 @@ void Window::_framebuffer_size_callback(GLFWwindow *window, int width, int heigh
 	//msg_error(format("frame buffer: %d %d", width, height));
 	if (w->context)
 		w->context->resize(width, height);
-	w->_refresh_requested = true;
+	w->update_layout();
 }
 
 void Window::redraw(const string &id) {
 	_refresh_requested = true;
+}
+
+void Window::update_layout() {
+	_update_layout_requested = true;
+	_refresh_requested = true;
+	negotiate_outer_area(area);
+	update_hover(mouse_position());
 }
 
 void Window::get_position(int &x, int &y) {
@@ -441,8 +448,21 @@ void Window::_on_mouse_leave(const vec2& m) {
 	on_mouse_leave(m);
 }
 void Window::_on_mouse_wheel(const vec2 &d) {
-	if (hover_control)
-		hover_control->on_mouse_wheel(d);
+	allow_event_propagation = true;
+//	if (hover_control)
+//		hover_control->on_mouse_wheel(d);
+
+	// no, simply using fixed <hover> is not enough
+	// scrolling is not exclusive => we need to propagate events upwards
+	auto ff = [this, d] (layout::Node* n) {
+		auto c = (Control*)n;
+		c->on_mouse_wheel(d);
+		return !allow_event_propagation;
+	};
+	if (dialogs.num > 0)
+		layout::visit_up(dialogs.back()->outside.get(), mouse_position(), ff);
+	else
+		layout::visit_up(top_control.get(), mouse_position(), ff);
 	on_mouse_wheel(d);
 }
 
@@ -582,6 +602,7 @@ void Window::_on_draw() {
 	}
 
 	_refresh_requested = false;
+	_update_layout_requested = false;
 	context->end_draw(p);
 }
 
@@ -649,11 +670,12 @@ void Window::set_title(const string& t) {
 
 Control *Window::get_hover_control(const vec2 &p) {
 	if (dialogs.num > 0)
-		return layout::get_hover_as<Control>(dialogs.back().get(), p);
+		return layout::get_hover_as<Control>(dialogs.back()->outside.get(), p);
 
 	if (header_bar)
 		if (auto h = layout::get_hover_as<Control>(header_bar, p))
 			return h;
+
 	return layout::get_hover_as<Control>(top_control.get(), p);
 }
 
