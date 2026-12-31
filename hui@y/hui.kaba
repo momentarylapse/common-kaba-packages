@@ -287,10 +287,12 @@ func extern file_dialog(parent: Panel*, title: string, dir: os.Path, params: str
 #func extern error_box(root: Window*, title: string, text: string) -> future[void]
 func extern color_dialog(parent: Panel*, title: string, col: Color, params: string[]) -> future[Color]
 #func extern create_menu_from_source(source: string, panel: Panel*) -> xfer[Menu]
+func extern create_resource_menu(id: string) -> xfer[Menu]
 #func extern get_key_name(id: i32) -> string
 ## func extern get_key_char(id: i32) -> string
 #func extern open_document(filename: os.Path)
 #func extern make_gui_image(image: image.Image) -> string
+###func extern texture_to_image(t: void&) -> string # ygfx.Texture&   TODO... either split ygfx/yrenderer or ...dummy interface...?
 
 
 class clipboard

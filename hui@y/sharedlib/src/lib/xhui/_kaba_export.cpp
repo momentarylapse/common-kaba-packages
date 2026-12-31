@@ -413,6 +413,10 @@ void export_package_xhui(kaba::IExporter* e) {
 #endif
 	e->link_func("set_property", &xhui::Application::set_property);
 
+	e->link_func("texture_to_image", &xhui::texture_to_image);
+
+	e->link_func("create_resource_menu", &xhui::create_resource_menu);
+
 	e->link_func("file_dialog", &xhui::FileSelectionDialog::ask);
 	e->link_func("file_dialog_open", &xhui::FileSelectionDialog::ask_open);
 	e->link_func("file_dialog_save", &xhui::FileSelectionDialog::ask_save);
