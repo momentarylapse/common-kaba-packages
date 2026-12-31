@@ -22,7 +22,7 @@ enum extern PrimitiveTopology
 
 enum extern CullMode
 	NONE
-	FONT
+	FRONT
 	BACK
 
 enum extern Alpha

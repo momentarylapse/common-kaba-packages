@@ -209,6 +209,7 @@ void _export_package_yrenderer_internal(kaba::IExporter* ext) {
 	ext->declare_class_element("Material.Pass.mode", &Material::RenderPassData::mode);
 	ext->declare_class_element("Material.Pass.source", &Material::RenderPassData::source);
 	ext->declare_class_element("Material.Pass.destination", &Material::RenderPassData::destination);
+	ext->link_class_func("Material.Pass.__assign__", &kaba::generic_assign<Material::RenderPassData>);
 
 	ext->declare_class_size("Material.Friction", sizeof(Material::Friction));
 	ext->declare_class_element("Material.Friction.sliding", &Material::Friction::sliding);

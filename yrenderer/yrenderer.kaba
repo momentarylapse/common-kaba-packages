@@ -49,6 +49,7 @@ class extern Material
 		mode: TransparencyMode
 		source: Alpha
 		destination: Alpha
+		func extern mut __assign__(o: Pass)
 	var pass0: Pass
 	var num_passes: i32
 	func extern selfref get_pass(i: i32) -> Pass&
