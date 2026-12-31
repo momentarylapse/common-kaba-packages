@@ -41,6 +41,7 @@ class extern Material
 	var textures: shared![Texture][]
 	var shader_data: Any
 	var cast_shadow: bool
+	var parent: Material*
 	struct extern Pass as @noauto
 		shader_path: os.Path
 		cull_mode: CullMode
@@ -63,6 +64,7 @@ class extern Material
 	func extern mut __init__()
 	func extern __delete__()
 	func extern mut __assign__(o: Material)
+	func extern mut derive_from(m: Material*)
 #	func extern mut add_uniform(name: string, p: float*, size: int)
 
 

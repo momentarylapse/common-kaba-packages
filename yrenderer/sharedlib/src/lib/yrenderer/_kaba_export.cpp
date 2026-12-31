@@ -221,6 +221,7 @@ void _export_package_yrenderer_internal(kaba::IExporter* ext) {
 	ext->link_class_func("Material.__init__", &kaba::generic_init<Material>);
 	ext->link_class_func("Material.__delete__", &kaba::generic_delete<Material>);
 	ext->link_class_func("Material.__assign__", &kaba::generic_assign<Material>);
+	ext->declare_class_element("Material.parent", &Material::parent);
 	ext->declare_class_element("Material.textures", &Material::textures);
 	ext->declare_class_element("Material.pass0", &Material::pass0);
 	ext->declare_class_element("Material.num_passes", &Material::num_passes);
@@ -233,6 +234,7 @@ void _export_package_yrenderer_internal(kaba::IExporter* ext) {
 	ext->declare_class_element("Material.shader_data", &Material::shader_data);
 	ext->link_class_func("Material.get_pass", (Material::RenderPassData&(Material::*)(int))&Material::pass);
 	ext->link_class_func("Material.set_num_passes", &Material::set_num_passes);
+	ext->link_class_func("Material.derive_from", &Material::derive_from);
 
 	{
 		ext->declare_class_size("YLight", sizeof(Light));
@@ -290,6 +292,9 @@ void _export_package_yrenderer_internal(kaba::IExporter* ext) {
 	ext->declare_enum("TransparencyMode.COLOR_KEY_HARD", TransparencyMode::COLOR_KEY_HARD);
 	ext->declare_enum("TransparencyMode.COLOR_KEY_SMOOTH", TransparencyMode::COLOR_KEY_SMOOTH);
 
+	ext->declare_enum("ColorSpace.Linear", ColorSpace::Linear);
+	ext->declare_enum("ColorSpace.SRGB)", ColorSpace::SRGB);
+
 	ext->declare_class_size("FrameBuffer", sizeof(FrameBuffer));
 	ext->declare_class_element("FrameBuffer.width", &FrameBuffer::width);
 	ext->declare_class_element("FrameBuffer.height", &FrameBuffer::height);
@@ -326,6 +331,7 @@ void _export_package_yrenderer_internal(kaba::IExporter* ext) {
 	ext->link_class_func("Texture.write_float", &texture_write_float);
 	ext->link_class_func("Texture.read", &texture_read);
 	ext->link_class_func("Texture.set_options", &Texture::set_options);
+	ext->link_class_func("Texture.color_space", &Texture::color_space);
 
 	ext->link_class_func("CubeMap.__init__", &cubemap_init);
 

@@ -37,6 +37,10 @@ enum extern Alpha
 	DEST_ALPHA
 	DEST_INV_ALPHA
 
+enum extern ColorSpace
+	LINEAR
+	SRGB
+
 struct extern Vertex
 	var p, n: vec3
 	var u, v: f32
@@ -69,6 +73,7 @@ class extern Texture as Sharable
 	func extern mut write_float(data: @DynamicArray)
 	func extern mut read(out im: Image)
 	func extern mut set_options(op: string)
+	func extern color_space() -> ColorSpace
 
 class extern CubeMap extends Texture
 	func extern __init__(size: i32, format: string)
