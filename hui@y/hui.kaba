@@ -208,7 +208,7 @@ class extern Panel extends Control
 	func extern mut redraw(id: string)
 	func extern selfref get_event() -> Event&
 #	func extern mut expand(id: string, row: i32, expand: bool)
-#	func extern mut expand(id: string, expand: bool)
+	func extern mut expand(id: string, expand: bool)
 #	func extern is_expanded(id: string, row: i32 = -1) -> bool
 	func extern selfref get_control(id: string) -> Control*
 	func extern mut open_dialog(dlg: shared![Dialog])-> future[void]
