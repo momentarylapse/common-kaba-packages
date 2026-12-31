@@ -148,13 +148,13 @@ class extern MultilineEdit extends Control
 
 class extern ListView extends Control
 	class ColumnFactory
-		func extern mut set_create(f: string->Control&)
+		func extern mut set_create(f: string->xfer[Control])
 		func extern mut set_set(f: (Control&,string)->void)
 		func extern mut set_select(f: (Control&,bool)->void)
 	func extern selfref column_factory(i: i32) -> ColumnFactory&
 
 
-func extern create_control(type: string, title: string, id: string) -> Control&
+func extern create_control(type: string, title: string, id: string) -> xfer[Control]
 
 
 
@@ -178,6 +178,7 @@ class extern Panel extends Control
 	func extern mut remove_event_handler(uid: i32)
 
 	func extern mut from_source(source: string)
+	func extern mut from_resource(id: string)
 	func extern mut add_control(type: string, title: string, x: i32, y: i32, id: string)
 	func extern mut embed(target: string, x: i32, y: i32, panel: shared[Panel])
 	func extern mut unembed(panel: Panel*)
