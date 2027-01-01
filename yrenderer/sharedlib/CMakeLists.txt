@@ -216,6 +216,7 @@ add_library(moduleyrenderer SHARED
 	src/lib/xhui/controls/MenuBar.cpp
 	src/lib/xhui/controls/MultilineEdit.cpp
 	src/lib/xhui/controls/Overlay.cpp
+	src/lib/xhui/controls/Paned.cpp
 	src/lib/xhui/controls/RadioButton.cpp
 	src/lib/xhui/controls/Separator.cpp
 	src/lib/xhui/controls/Slider.cpp
