@@ -20,6 +20,7 @@
 #include "controls/MenuBar.h"
 #include "controls/MultilineEdit.h"
 #include "controls/Overlay.h"
+#include "controls/Paned.h"
 #include "controls/RadioButton.h"
 #include "controls/Separator.h"
 #include "controls/Slider.h"
@@ -388,6 +389,8 @@ xfer<Control> create_raw_control(const string& type, const string& title, const 
 		return new MultilineEdit(id, title);
 	if (type == "Overlay")
 		return new Overlay(id);
+	if (type == "Paned")
+		return new Paned(id);
 	if (type == "RadioButton")
 		return new RadioButton(id, title);
 	if (type == "Separator")
@@ -412,8 +415,6 @@ xfer<Control> create_raw_control(const string& type, const string& title, const 
 		add_expander(title, x, y, id);
 	if (type == "Scroller")
 		add_scroller(title, x, y, id);
-	if (type == "Paned")
-		add_paned(title, x, y, id);
 	if (type == "MenuButton")
 		add_menu_button(title, x, y, id);*/
 	else

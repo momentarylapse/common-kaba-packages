@@ -35,12 +35,12 @@ void Separator::set_option(const string &key, const string &value) {
 		orientation = Orientation::HORIZONTAL;
 		size_mode_x = SizeMode::Fill;
 		size_mode_y = SizeMode::Shrink;
-		request_redraw();
+		request_update_layout();
 	} else if (key == "vertical") {
 		orientation = Orientation::VERTICAL;
 		size_mode_x = SizeMode::Shrink;
 		size_mode_y = SizeMode::Fill;
-		request_redraw();
+		request_update_layout();
 	} else {
 		Control::set_option(key, value);
 	}

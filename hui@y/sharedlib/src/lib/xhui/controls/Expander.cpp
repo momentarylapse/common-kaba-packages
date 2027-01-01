@@ -76,12 +76,14 @@ void Expander::add_child(shared<Control> c, int x, int y) {
 	child = c;
 	if (owner)
 		c->_register(owner);
+	request_update_layout();
 }
 
 void Expander::remove_child(Control* c) {
 	c->_unregister();
 	if (child == c)
 		child = nullptr;
+	request_update_layout();
 }
 
 Array<const layout::Node*> Expander::_get_children(ChildFilter f) const {

@@ -339,7 +339,8 @@ void Window::update_layout() {
 	_update_layout_requested = true;
 	_refresh_requested = true;
 	negotiate_outer_area(area);
-	update_hover(mouse_position());
+	if (!button(0))
+		update_hover(mouse_position());
 }
 
 void Window::get_position(int &x, int &y) {
