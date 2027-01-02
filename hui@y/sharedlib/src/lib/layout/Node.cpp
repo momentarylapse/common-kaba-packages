@@ -224,6 +224,8 @@ void Node::set_option(const string& key, const string& value) {
 }
 
 Node* get_hover(Node* root, const vec2& p) {
+	if (!root)
+		return nullptr;
 	Node* h = nullptr;
 	auto xx = [&h] (Node* n) {
 		h = n;
